@@ -2,6 +2,10 @@
 
 專案 repo 的 `docs/adr/` 和個人或跨專案的決策紀錄庫，都用這份模板。
 
+- 格式：markdown，不要求圖。
+- 決定改變了流程、結構或狀態時，可以在〈決定〉加一張 Mermaid 圖，照 [visual-forms.md](visual-forms.md)〈存檔用的成品〉。
+- 同一個決定要給人看、做成頁面時，另做一份，照 [types.md](types.md)〈決策紀錄〉。
+
 ## 值不值得記
 
 兩項都符合才記：

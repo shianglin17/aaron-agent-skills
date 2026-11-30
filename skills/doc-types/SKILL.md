@@ -1,14 +1,14 @@
 ---
 name: doc-types
-description: "Sets the content structure of a document, decision record (ADR), proposal, comparison, status report, or single page meant to be read, before writing or when restructuring one: reader and task, one doc type, skeleton, acceptance questions, reviewer check. Not for wording, diagrams, visual design, dashboards, or multi-page architecture sites. 寫文件、ADR、方案頁、比較、狀況報告前先定類型與骨架。"
+description: "Sets the content structure of a document, decision record (ADR), proposal, comparison, status report, or single page meant to be read, before writing or when restructuring one: reader and task, purpose and default format (HTML page or markdown), one doc type, skeleton with the visual form of each section, acceptance questions, reviewer check. Not for wording, drawing diagrams or charts, visual design, dashboards, or multi-page architecture sites. 寫文件、ADR、方案頁、比較、狀況報告前先定用途、格式、類型、骨架與每節的視覺形式。"
 argument-hint: "[類型] <主題>"
 ---
 
 # Doc Types
 
-寫文件、決策紀錄或做頁面之前，先定四件事：讀者要完成什麼、哪一種類型、骨架、驗收題。寫完派審查者用驗收題檢查，再發布。
+寫文件、決策紀錄或做頁面之前，先定五件事：讀者要完成什麼、用途與格式、哪一種類型、骨架與每節的視覺形式、驗收題。寫完派審查者用驗收題檢查，再發布。
 
-這個 skill 管內容結構：放什麼、照什麼順序、怎麼驗收。頁面的視覺與規格交給 `artifact-design`；成品是頁面時，步驟 6 的必做項目一律要做。
+這個 skill 管內容結構：放什麼、照什麼順序、每節用哪種形式、怎麼驗收。怎麼畫交給 `artifact-diagramming`、`dataviz`、`diagram-design`；頁面的視覺與規格交給 `artifact-design`。成品是頁面時，步驟 6 的必做項目一律要做。
 
 ## 何時用
 
@@ -29,11 +29,11 @@ argument-hint: "[類型] <主題>"
 
 ```
 文件進度：
-- [ ] 1. 讀者與任務：一句話；不到 5 件事就用對話回覆
+- [ ] 1. 讀者與任務：一句話；不到 5 件事就用對話回覆；定用途與格式
 - [ ] 2. 類型：選一種，照骨架
 - [ ] 3. 驗收題：3–5 題
-- [ ] 4. 寫：照結構規則
-- [ ] 5. 自查：照結構規則的檢查表
+- [ ] 4. 寫：給人看的先寫大綱（每節的形式＋結論標題），再照結構規則寫
+- [ ] 5. 自查：結構檢查表；給人看的成品加視覺檢查表
 - [ ] 6. 頁面：視覺與規格交給 `artifact-design`（成品是頁面才做）
 - [ ] 7. 審查：派只看得到成品的審查者
 - [ ] 8. 修一輪，發布
@@ -51,6 +51,16 @@ argument-hint: "[類型] <主題>"
 - 改版時先扣掉已完成與已作廢的項目，再數一次。
 - 列出要用到的事實與數字。手上沒有的：先問使用者或去查；還是沒有，就寫「沒有紀錄」，並在結論旁標信心程度（高／中／低）。
 - 重做或更新既有文件：數字從明細重算，不照抄舊版。跟既有版本不同時，在明細旁寫一句差在哪。
+
+接著定用途。用途決定格式與要不要套視覺規則：
+
+| 用途 | 例子 | 預設格式 | 視覺 |
+|---|---|---|---|
+| 給人看：要讀者理解或做決定 | 方案頁、解釋、架構說明、狀況報告 | HTML 頁面。沒指定位置就發布成 artifact；要放進 repo 就存成 repo 裡的 `.html`（例如 `docs/` 底下），不另做 markdown 版 | 以圖為主，照 [visual-forms.md](references/visual-forms.md) |
+| 存檔：給 agent 或日後查 | 決策紀錄、參考、操作指南、教學、README、規則檔 | markdown | 不要求圖；要圖頂多 Mermaid，照 visual-forms.md〈存檔用的成品〉 |
+
+- 使用者指定格式或位置時，照使用者的。
+- 同一件事兩種用途都要：各做一份，互相連結。例如決策紀錄存成 markdown，給人看的版本另做頁面，照「給人看」。
 
 ### 步驟 2：選一種類型
 
@@ -82,9 +92,10 @@ argument-hint: "[類型] <主題>"
 
 寫之前讀 [structure-rules.md](references/structure-rules.md)，寫完照它的檢查表逐條打勾。規則涵蓋：第一屏、章節順序、同一層的項目、不放過程、一個事實只出現一次、狀態用語。
 
-- 狀況報告與方案頁：第一屏只放結論、數字重點、要讀者做的事、還沒解決的風險。
+- 給人看的成品：動筆前先寫大綱，每節一行「內容形狀、形式、結論標題」。形式照 [visual-forms.md](references/visual-forms.md)〈內容形狀 → 呈現方式〉與 types.md 骨架標的預設；寫完照 visual-forms.md 的檢查表打勾。
+- 狀況報告與方案頁：第一屏只放結論、支撐結論的圖或數字卡、要讀者做的事、還沒解決的風險。
 - 章節照讀者的問題排，不照做事的順序排。
-- 格式與發布的地方照使用者指定。這個 skill 不選格式；成品是頁面時，照步驟 6 的必做項目。
+- 格式照步驟 1 的用途；使用者指定時照使用者的。成品是頁面時，照步驟 6 的必做項目。
 
 ### 步驟 6：頁面
 
@@ -93,8 +104,8 @@ argument-hint: "[類型] <主題>"
 - 動手前載入 `artifact-design`，照它的流程做。
 - 先在 `:root` 寫設計計畫：4–6 個色彩 token、至少兩種字型角色（標題與內文；數字或標籤可另用一種）、一行版面概念。
 - 配色依這頁的主題選，不沿用上一頁或舊樣板的配色。
-- 狀態用形狀、顏色、文字三者一起表示；能用圖或數字一眼看懂的，不用表格。
-- 細節放收合區；第一屏只放結論、數字重點、要讀者做的事、風險。
+- 每節用大綱定的形式；狀態用形狀、顏色、文字三者一起表示。
+- 細節放收合區；第一屏只放結論、支撐結論的圖或數字卡、要讀者做的事、風險。
 - 不用標題上方的小標籤（eyebrow）。
 - 圖照 `artifact-diagramming`；獨立的架構圖用 `diagram-design`，資料圖表用 `dataviz`。
 - 完成後照 `artifact-design` 的「check once」看一次，再發布。
@@ -122,4 +133,5 @@ argument-hint: "[類型] <主題>"
 | [types.md](references/types.md) | 步驟 2：選類型、照骨架 |
 | [decision-record.md](references/decision-record.md) | 類型是決策紀錄時 |
 | [structure-rules.md](references/structure-rules.md) | 步驟 4–5：寫與自查 |
+| [visual-forms.md](references/visual-forms.md) | 步驟 1 定用途後；給人看的成品在步驟 4–5 選形式與自查 |
 | [review.md](references/review.md) | 步驟 7：派審查者 |
