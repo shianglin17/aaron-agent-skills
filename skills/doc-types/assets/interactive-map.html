@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>書店訂單怎麼走</title>
+<style>
+/* 顏色與字型只是示意：做自己的頁面時照 guide 重選 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17151a);--ink:light-dark(#1d1a20,#f2eff4);--mute:light-dark(#5f5966,#b3acba);--line:light-dark(#cfc9d4,#4a4450);--key:light-dark(#8a1c3c,#ff9db4);--on:light-dark(#fff,#2a0813);--soft:light-dark(#f6e4e9,#3b1f29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h2{font-size:19px;line-height:1.3;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);min-height:44px;padding:4px 14px;cursor:pointer}
+button:disabled{color:var(--mute);cursor:default;opacity:.55}
+button:focus-visible,#side:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+#views{display:flex;margin-bottom:10px}
+#views button+button{border-left:0}
+#views [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px 28px;align-items:start}
+#claim{margin-bottom:14px;font-weight:700}
+#map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;gap:50px clamp(22px,8vw,96px)}
+.n{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:4px;line-height:1.3;background:var(--bg);border:1.5px solid var(--ink);transition:opacity .2s}
+.n small{font-size:13px;color:var(--mute)}
+.n.b{border-style:dashed}
+.n.a{background:var(--soft)}
+.n.on{background:var(--key);border-color:var(--key);color:var(--on)}.n.on small{color:inherit}
+.lit .n:not(.near){opacity:.25}
+#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;color:var(--ink)}
+#wires path{fill:none;stroke:currentColor;stroke-width:1.5}
+#wires marker path{fill:var(--ink);stroke:none}#wires #tip-go path{fill:var(--key)}
+.lit #wires g:not(.go){opacity:.15}
+#wires .go{color:var(--key)}#wires .go>path{stroke-width:3;stroke-dasharray:8 5;animation:go .9s linear infinite}
+@keyframes go{to{stroke-dashoffset:-13}}
+#map span{position:absolute;z-index:1;transform:translate(-50%,-50%);padding:0 5px;background:var(--bg);font-size:13px;line-height:1.4;white-space:nowrap}
+.lit span:not(.go){color:color-mix(in srgb,var(--ink) 22%,var(--bg))}
+#side{border:1.5px solid var(--ink);background:var(--bg);padding:16px 18px}
+#side header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#side dl{margin:12px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+#side dt{font-weight:700}#side dd{margin:0}
+#side h3{font-size:15px;margin:16px 0 0;color:var(--mute)}
+code{font-size:14px;overflow-wrap:anywhere}
+#play{margin-top:22px;border-top:3px solid var(--ink);padding-top:12px}
+#play div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#say{min-height:3.1em;margin-top:6px}
+footer{margin-top:22px;color:var(--mute);font-size:14px}
+@media(max-width:900px){
+  #board{grid-template-columns:minmax(0,1fr)}
+  #map{grid-auto-rows:68px;row-gap:43px}
+  #side{position:fixed;z-index:9;inset:auto 0 0;max-height:42vh;max-height:42dvh;overflow:auto;border-width:3px 0 0;box-shadow:0 -8px 24px rgb(0 0 0/.25)}
+  #side.idle{display:none}
+}
+@media(min-width:901px){#side.idle #shut{display:none}}
+@media(max-width:600px){main{padding-top:18px}h1{margin-bottom:10px}#claim{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>付款成功才扣庫存，寄信慢了不擋下單</h1>
+  <div id="views" role="group" aria-label="切換看法"></div>
+  <div id="board">
+    <div>
+      <p id="claim" aria-live="polite"></p>
+      <div id="map"></div>
+      <section id="play">
+        <h2 id="case"></h2>
+        <p id="say" aria-live="polite"></p>
+        <div><button id="prev" type="button">上一步</button><button id="next" type="button">下一步</button><button id="auto" type="button">播放</button></div>
+      </section>
+    </div>
+    <aside id="side" class="idle" tabindex="-1" aria-live="polite"></aside>
+  </div>
+  <footer id="foot"></footer>
+</main>
+
+<!-- 內容都在這裡。正式的頁面由建置腳本從程式碼抽出來再寫進來。at：第幾欄、第幾列，從 0 起算 -->
+<script type="application/json" id="data">
+{
+  "foot": "示意：書店、數字、檔名都是虛構的。更新 2026-01-15，行號以 commit a1b2c3d 為準。",
+  "nodes": [
+    {"id": "reader", "name": "客人", "at": [0, 0], "says": "在網站選書、付款，之後收到信和包裹。"},
+    {"id": "web", "name": "網站", "at": [1, 0], "says": "顯示書和購物車，把訂單送給訂單服務。", "facts": [["等多久", "10 秒"]], "src": "web/checkout.js:31"},
+    {"id": "pay", "name": "付款公司", "at": [2, 0], "says": "外面的公司，負責刷卡。訂單服務等它回覆才往下走。", "facts": [["等多久", "8 秒"], ["重試", "不重試，免得刷兩次"]], "src": "orders/pay.py:18"},
+    {"id": "stock", "name": "庫存", "at": [0, 1], "says": "記每本書還有幾本。付款成功後才扣。", "facts": [["不夠時", "退款並通知客人"]], "src": "stock/take.py:12"},
+    {"id": "order", "name": "訂單服務", "at": [1, 1], "says": "整個流程的中心：先收錢，再扣庫存、存訂單，最後把後續的事放進待辦。", "facts": [["每天", "約 300 筆"]], "src": "orders/create.py:44"},
+    {"id": "queue", "name": "待辦佇列", "at": [2, 1], "says": "放可以晚一點做的事。做的人停了，事情留在這裡，不會不見。", "facts": [["最多留", "3 天"]], "src": "orders/later.py:9"},
+    {"id": "db", "name": "訂單紀錄", "at": [0, 2], "says": "每筆訂單的正式紀錄。客服查訂單看這裡。", "src": "orders/save.py:27"},
+    {"id": "ship", "name": "倉庫", "at": [1, 2], "says": "拿到待辦後撿書、包裝、出貨。", "facts": [["每天出貨", "2 次"]], "src": "ship/pick.py:15"},
+    {"id": "mail", "name": "寄信公司", "at": [2, 2], "says": "外面的公司，寄訂單確認信。", "facts": [["失敗時", "每 5 分鐘再試"]], "src": "mail/send.py:21"}
+  ],
+  "lines": [
+    {"id": "buy", "from": "reader", "to": "web", "tag": "下單", "says": "選好的書、地址", "back": "訂單編號"},
+    {"id": "send", "from": "web", "to": "order", "tag": "送訂單", "says": "書、數量、地址", "back": "成功或失敗"},
+    {"id": "charge", "from": "order", "to": "pay", "tag": "刷卡", "says": "金額、訂單編號", "back": "付款結果"},
+    {"id": "take", "from": "order", "to": "stock", "tag": "扣庫存", "says": "書號、數量", "back": "夠不夠"},
+    {"id": "save", "from": "order", "to": "db", "tag": "存", "says": "整筆訂單"},
+    {"id": "later", "from": "order", "to": "queue", "tag": "晚點做", "says": "要出貨、要寄信"},
+    {"id": "pick", "from": "queue", "to": "ship", "tag": "出貨", "says": "書、地址"},
+    {"id": "note", "from": "queue", "to": "mail", "tag": "寄信", "says": "收件人、訂單內容"}
+  ],
+  "views": [
+    {"name": "誰負責", "claim": "只有付款和寄信靠外面的公司（虛線框）。",
+     "marks": {"reader": ["", "買書"], "web": ["a", "自己做"], "pay": ["b", "外面的"], "stock": ["a", "自己做"], "order": ["a", "自己做"], "queue": ["a", "自己做"], "db": ["a", "自己做"], "ship": ["a", "自己做"], "mail": ["b", "外面的"]}},
+    {"name": "停掉會怎樣", "claim": "六個停掉就不能下單；倉庫、寄信停了只會晚一點（虛線框）。",
+     "marks": {"reader": ["", "買書"], "web": ["a", "不能下單"], "pay": ["a", "不能下單"], "stock": ["a", "不能下單"], "order": ["a", "不能下單"], "queue": ["a", "不能下單"], "db": ["a", "不能下單"], "ship": ["b", "晚點出貨"], "mail": ["b", "晚點收信"]}}
+  ],
+  "example": {"name": "小林買一本 380 元的小說", "steps": [
+    {"go": ["buy"], "says": "小林把小說放進購物車，按下結帳。"},
+    {"go": ["send"], "says": "網站把書號、數量、地址送給訂單服務。"},
+    {"go": ["charge"], "says": "訂單服務請付款公司刷 380 元，2 秒後回覆成功。"},
+    {"go": ["take"], "says": "庫存從 5 本變成 4 本。"},
+    {"go": ["save"], "says": "訂單存成正式紀錄，小林看到訂單編號。"},
+    {"go": ["later"], "says": "出貨和寄信放進待辦，小林不用等。"},
+    {"go": ["pick", "note"], "says": "倉庫開始撿書；確認信同時寄出。"}
+  ]}
+}
+</script>
+<script>
+{
+const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const D = JSON.parse($('#data').textContent);
+const N = Object.fromEntries(D.nodes.map(n => [n.id, n])), L = Object.fromEntries(D.lines.map(l => [l.id, l])), steps = D.example.steps;
+
+// 資料對不上就停，不畫半張圖
+const need = (ok, why) => { if (!ok) { $('main').textContent = '資料有錯：' + why; throw Error(why); } };
+need(Object.keys(N).length === D.nodes.length && Object.keys(L).length === D.lines.length, '代號重複');
+for (const l of D.lines) {
+  need(N[l.from] && N[l.to], `線 ${l.id} 指到不存在的方塊`);
+  const [a, b] = [N[l.from].at, N[l.to].at], dy = Math.abs(a[1] - b[1]);
+  need(dy === 1 || dy === 0 && Math.abs(a[0] - b[0]) === 1, `線 ${l.id} 會穿過別的方塊`);
+}
+for (const s of steps) for (const k of s.go) need(L[k], `步驟指到不存在的線 ${k}`);
+for (const v of D.views) for (const n of D.nodes) need(v.marks[n.id], `看法「${v.name}」少了 ${n.name}`);
+
+let view = 0, at = -1, lit = null, timer = 0;   // lit：點開的方塊；at：例子走到第幾步，-1 是還沒開始
+
+$('#views').innerHTML = D.views.map(v => `<button type="button">${esc(v.name)}</button>`).join('');
+$('#map').innerHTML = '<svg id="wires" aria-hidden="true"></svg>' + D.nodes.map(n => `<button type="button" class="n" id="n-${n.id}" style="grid-area:${n.at[1] + 1}/${n.at[0] + 1}"><b>${esc(n.name)}</b><small></small></button>`).join('');
+$('#case').textContent = '例子：' + D.example.name;
+$('#foot').textContent = D.foot;
+
+// 線：同一列直走；隔一列就走兩列中間的空隙
+function route(l) {
+  const box = id => { const e = $('#n-' + id); return {l: e.offsetLeft, r: e.offsetLeft + e.offsetWidth, t: e.offsetTop, b: e.offsetTop + e.offsetHeight, x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight / 2}; };
+  const a = box(l.from), b = box(l.to), [ax, ay] = N[l.from].at, [bx, by] = N[l.to].at;
+  if (ay === by) { const p = ax < bx ? [a.r, b.l] : [a.l, b.r]; return {d: `M${p[0]} ${a.y}H${p[1]}`, x: (p[0] + p[1]) / 2, y: a.y}; }
+  const [y0, y1] = ay < by ? [a.b, b.t] : [a.t, b.b], m = (y0 + y1) / 2;
+  if (ax === bx) return {d: `M${a.x} ${y0}V${y1}`, x: a.x, y: m};
+  const s = ax < bx ? 16 : -16, x0 = a.x + s, x1 = b.x - s;   // 出口、入口錯開，不跟直走的線疊在一起
+  return {d: `M${x0} ${y0}V${m}H${x1}V${y1}`, x: (x0 + x1) / 2, y: m};
+}
+function draw() {
+  const go = new Set(lit ? D.lines.filter(l => l.from === lit || l.to === lit).map(l => l.id) : at >= 0 ? steps[at].go : []);
+  const near = new Set([...go].flatMap(k => [L[k].from, L[k].to]));
+  $('#map').classList.toggle('lit', go.size > 0);
+  for (const n of D.nodes) {
+    const e = $('#n-' + n.id), [kind, small] = D.views[view].marks[n.id];
+    e.className = `n ${kind} ${near.has(n.id) ? 'near' : ''} ${lit === n.id ? 'on' : ''}`;
+    e.setAttribute('aria-pressed', lit === n.id);
+    e.lastChild.textContent = small;
+  }
+  document.querySelectorAll('#map span').forEach(e => e.remove());
+  $('#wires').innerHTML = '<defs>' + ['tip', 'tip-go'].map(id => `<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z"/></marker>`).join('') + '</defs>' + D.lines.map(l => {
+    const r = route(l), on = go.has(l.id) ? 'go' : '', tip = on ? 'tip-go' : 'tip';
+    $('#map').insertAdjacentHTML('beforeend', `<span class="${on}" style="left:${r.x}px;top:${r.y}px">${esc(l.tag)}</span>`);
+    return `<g class="${on}"><path d="${r.d}" marker-end="url(#${tip})"${l.back ? ` marker-start="url(#${tip})"` : ''}/></g>`;
+  }).join('');
+  // 字放不下就拿掉，旁邊的細節都有
+  const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, put = [...document.querySelectorAll('.n')].map(e => e.getBoundingClientRect());
+  document.querySelectorAll('#map span').forEach(e => { const r = e.getBoundingClientRect(); put.some(p => hit(p, r)) ? e.remove() : put.push(r); });
+}
+function panel() {
+  const s = $('#side'); s.classList.toggle('idle', !lit); s.scrollTop = 0;
+  if (!lit) { s.innerHTML = '<h2>點一個方塊</h2><p>看它做什麼、東西從哪裡來、往哪裡去。</p>'; return; }
+  const n = N[lit], rows = a => `<dl>${a.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`, part = (t, a) => a.length ? `<h3>${t}</h3>${rows(a)}` : '';
+  const into = D.lines.flatMap(l => l.to === lit ? [[N[l.from].name, l.says]] : l.from === lit && l.back ? [[N[l.to].name, l.back]] : []);
+  const out = D.lines.flatMap(l => l.from === lit ? [[N[l.to].name, l.says]] : l.to === lit && l.back ? [[N[l.from].name, l.back]] : []);
+  s.innerHTML = `<header><h2>${esc(n.name)}</h2><button type="button" id="shut">關掉</button></header><p>${esc(n.says)}</p>${n.facts ? rows(n.facts) : ''}${part('進來的', into)}${part('出去的', out)}${n.src ? `<h3>程式</h3><code>${esc(n.src)}</code>` : ''}`;
+}
+function render() {
+  const v = D.views[view];
+  [...$('#views').children].forEach((b, i) => b.setAttribute('aria-pressed', i === view));
+  $('#claim').textContent = v.claim;
+  $('#say').textContent = at < 0 ? '按「下一步」，看這筆訂單經過哪裡。' : `${at + 1}／${steps.length}　${steps[at].says}`;
+  $('#prev').disabled = at < 0; $('#next').disabled = at === steps.length - 1;
+  $('#auto').textContent = timer ? '暫停' : at === steps.length - 1 ? '重播' : '播放';
+  panel(); draw();
+}
+const stop = () => { clearInterval(timer); timer = 0; };
+const step = i => { lit = null; at = Math.max(-1, Math.min(steps.length - 1, i)); if (at === steps.length - 1) stop(); render(); };
+function close() { const was = lit; if (!was) return; lit = null; render(); $('#n-' + was).focus({preventScroll: true}); }
+
+document.addEventListener('click', e => {
+  const n = e.target.closest('.n'), tab = e.target.closest('#views button');
+  if (n) { const id = n.id.slice(2); if (lit === id) return close(); stop(); lit = id; return render(); }
+  if (tab) { view = [...$('#views').children].indexOf(tab); return render(); }
+  if (e.target.closest('#shut') || !e.target.closest('#side,button')) close();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+$('#prev').addEventListener('click', () => { stop(); step(at - 1); });
+$('#next').addEventListener('click', () => { stop(); step(at + 1); });
+$('#auto').addEventListener('click', () => {
+  if (timer) { stop(); return render(); }
+  timer = setInterval(() => step(at + 1), 2400); step(at === steps.length - 1 ? 0 : at + 1);
+});
+const sized = new ResizeObserver(draw); sized.observe($('#map'));
+render();
+}
+</script>
+</body>
+</html>

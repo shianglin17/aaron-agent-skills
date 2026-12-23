@@ -4,8 +4,8 @@
     "name": "shianglin17"
   },
   "metadata": {
-    "description": "Agent skills for personal projects: pull request review verification, a single cloud entry for AWS, Google Cloud, and Cloudflare, multi-page architecture sites for existing codebases, and content structure for documents, decision records, and pages.",
-    "version": "5.3.0"
+    "description": "Agent skills for personal projects: pull request review verification, a single cloud entry for AWS, Google Cloud, and Cloudflare, and one entry for documents, decision records, architecture explainers, and pages meant to be read.",
+    "version": "6.0.0"
   },
   "plugins": [
     {
@@ -27,17 +27,8 @@
       ]
     },
     {
-      "name": "architecture",
-      "description": "Turns an existing codebase into a multi-page, diagram-led architecture site with linked diagrams and panels, conclusions only, and code line refs pinned to a commit. Uses the content rules in the docs plugin.",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/architecture-site"
-      ]
-    },
-    {
       "name": "docs",
-      "description": "Sets the content structure before writing a document, decision record (ADR), or page: reader and task, purpose and default format (HTML page or markdown), one doc type, skeleton with a default visual form per section, acceptance questions, and a reviewer check before publishing. For pages, requires following artifact-design: design plan, two typefaces, topic-based palette, no eyebrow, and a final check.",
+      "description": "One entry for documents, decision records (ADRs), proposals, status reports, architecture explainers, and pages meant to be read: reader and task, format, one doc type, skeleton, visual form per section, acceptance questions, and a reviewer check. Includes a working interactive system map.",
       "source": "./",
       "strict": false,
       "skills": [

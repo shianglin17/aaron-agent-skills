@@ -2,7 +2,7 @@
 
 Agent skills for personal projects, following the open [Agent Skills](https://agentskills.io) format. They work in Claude Code, Codex, OpenCode, and other tools that read `SKILL.md`.
 
-個人專案用的 agent skills：PR review 核實、AWS／GCP／Cloudflare 的雲端單一入口，把既有系統做成架構說明站，以及寫文件、決策紀錄、頁面前先定內容結構。內文以繁體中文為主。
+個人專案用的 agent skills：PR review 核實、AWS／GCP／Cloudflare 的雲端單一入口，以及寫文件、決策紀錄、架構說明和給人看的頁面。內文以繁體中文為主。
 
 ## Skills
 
@@ -10,8 +10,7 @@ Agent skills for personal projects, following the open [Agent Skills](https://ag
 |---|---|
 | [`verify-review-findings`](skills/verify-review-findings/SKILL.md) | Verifies PR review findings one by one before changing any code. |
 | [`cloud-architect`](skills/cloud-architect/SKILL.md) | One entry for AWS, Google Cloud, and Cloudflare: learn a service, evaluate and price options, design an architecture, set up resources with Terraform. Facts come from official sources. |
-| [`architecture-site`](skills/architecture-site/SKILL.md) | Turns an existing codebase into a multi-page, diagram-led architecture site: one reader question per page, linked diagram and side panel, code line refs pinned to a commit. Ships its own page skeleton and check scripts. Uses the content rules in `doc-types`, so install both. |
-| [`doc-types`](skills/doc-types/SKILL.md) | Sets the content structure before you write a document, decision record (ADR), or page: reader and task, purpose and default format (HTML pages for readers who decide, markdown for records), one doc type, skeleton with a default visual form per section, 3–5 acceptance questions, and a reviewer check before publishing. Writes for readers who were not involved. Ships an ADR template. How to draw is left to `artifact-diagramming`, `dataviz`, and `diagram-design`; page visuals to `artifact-design`. |
+| [`doc-types`](skills/doc-types/SKILL.md) | One entry for documents, decision records (ADRs), proposals, status reports, architecture explainers, and pages people read. Sets the reader and task, format, one of seven doc types with its skeleton, a visual form per section, 3–5 acceptance questions, and a check by a reviewer who sees only the result. Ships an ADR template and a [working interactive system map](skills/doc-types/assets/interactive-map.html). Page looks and publishing rules come from the `guide` tool of the Claude artifacts MCP server when it is available. |
 
 ## Install
 
@@ -37,7 +36,6 @@ Drop `-g` to install into the current project instead.
 /plugin marketplace add shianglin17/aaron-agent-skills
 /plugin install review@aaron-skills
 /plugin install cloud@aaron-skills
-/plugin install architecture@aaron-skills
 /plugin install docs@aaron-skills
 ```
 
@@ -45,7 +43,6 @@ Drop `-g` to install into the current project instead.
 |---|---|
 | `review` | `verify-review-findings` |
 | `cloud` | `cloud-architect` |
-| `architecture` | `architecture-site` (install `docs` too) |
 | `docs` | `doc-types` |
 
 ## `cloud-architect` at a glance
