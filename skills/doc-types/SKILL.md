@@ -1,32 +1,31 @@
 ---
 name: doc-types
-description: "Plans, writes, and checks documents and pages meant to be read. Use before writing or restructuring a document, decision record (ADR), proposal, comparison, status report, or architecture explainer, and before making any HTML page or artifact for people to read: sets the reader and task, format, one doc type, skeleton, visual form per section, acceptance questions, and reviewer check, and covers interactive system maps. Not for a single standalone diagram or chart, product or app screens, marketing sites, dashboards, or wording-only edits. 寫文件、ADR、方案頁、比較、狀況報告、架構說明，或做給人看的頁面之前使用；畫單張圖、產品畫面、官網、只改用詞時不用。"
+description: "Plans, writes, and checks documents and pages meant to be read. Use before writing or restructuring a document, decision record (ADR), proposal, comparison, status report, or architecture explainer, and before making any HTML page or artifact for people to read: sets the reader and task, format, one doc type, skeleton, visual form per section, acceptance questions, and reviewer check, and plans the layout of diagrams, including a single diagram and interactive system maps. Not for data charts, product or app screens, marketing sites, dashboards, or wording-only edits. 寫文件、ADR、方案頁、比較、狀況報告、架構說明，畫一張圖，或做給人看的頁面之前使用；資料圖表、產品畫面、官網、只改用詞時不用。"
 argument-hint: "[類型] <主題>"
 ---
 
 # Doc Types
 
-寫文件、決策紀錄或做給人看的頁面，都從這裡開始。這份管內容：放什麼、照什麼順序、用什麼形式、怎麼驗收。頁面的長相與發布規格照官方的 `guide`，見〈步驟 5〉。
+這份管內容與圖的版面。頁面的長相與發布規格照官方的 `guide`，見〈步驟 5〉。
 
 ## 不用在
 
 | 情況 | 改用 |
 |---|---|
 | 產品畫面、app、後台、dashboard、官網、行銷頁 | 前端設計的 skill，例如 `impeccable` |
-| 只要一張獨立的架構、流程、時序、ER 圖 | `diagram-design` |
 | 只要一張資料圖表 | `dataviz` |
 | 只改用詞、句子，結構不動 | `iso-24495` |
 
 ## 流程
 
-複製這份清單，逐步打勾：
+複製這份清單，逐步打勾。只要一張圖時，做 1、3、5、6，和步驟 4 的定版面。
 
 ```
 文件進度：
 - [ ] 1. 讀者與任務：一句話；不到 5 件事就用對話回覆；定用途與格式
 - [ ] 2. 類型：選一種，照骨架
 - [ ] 3. 驗收題：3–5 題
-- [ ] 4. 寫：照結構規則；給人看的先寫大綱
+- [ ] 4. 寫：照結構規則；給人看的先寫大綱、定圖的版面
 - [ ] 5. 頁面：讀 `guide` 再做，做完量過、點過（成品是頁面才做）
 - [ ] 6. 審查：派只看得到成品的審查者
 - [ ] 7. 修一輪，發布
@@ -57,7 +56,7 @@ argument-hint: "[類型] <主題>"
 
 ### 步驟 2：選一種類型
 
-一份只做一種。別的類型的內容放連結，或收進收合區。骨架與不放什麼，讀 [types.md](references/types.md)。
+一份只做一種；同時回答兩個問題就拆成兩份，互相連結。骨架與不放什麼，讀 [types.md](references/types.md)。
 
 | 讀者打開時在問 | 類型 | 預設用途 |
 |---|---|---|
@@ -75,13 +74,13 @@ argument-hint: "[類型] <主題>"
 ### 步驟 3：驗收題
 
 - 寫 3–5 題，從步驟 1 的任務推出來，例如「要選哪個方案、代價是什麼？」。
-- 每題的答案要在成品裡找得到，而且說得出在哪一節。
-- 不用「全部涵蓋」當驗收。
+- 每題的答案要說得出在哪一節。不用「全部涵蓋」當驗收。
 
 ### 步驟 4：寫
 
 - 照 [structure-rules.md](references/structure-rules.md) 寫，寫完逐條對一次。
 - 給人看的成品：先寫大綱，每節一行「內容形狀、形式、結論標題」，照 [visual-forms.md](references/visual-forms.md)。
+- 要畫圖：動手前照 visual-forms.md〈圖的版面〉定位置的意思、畫草圖。
 
 ### 步驟 5：頁面
 
@@ -95,19 +94,20 @@ argument-hint: "[類型] <主題>"
 | 頁面裡要畫圖之前 | `topic: diagrams` |
 
 - 沒有 `guide` 時：照專案的設計系統或手邊的前端設計 skill 做成單一 HTML 檔，深淺兩色都要讀得清楚。
-- 顏色、字型、版面、圖例照使用者說的，其次專案的設計系統，再其次 `guide`。不沿用上一頁的。
-- 內容、字數、檢查次數跟 `guide` 不同時，照這份。
+- 格式照步驟 1。`intent` 建議現成的類型時，使用者指定可編輯的文件、試算表、簡報才用。
+- 顏色、字型、頁面排版、圖例照使用者說的，其次專案的設計系統，再其次 `guide`。不沿用上一頁的。
+- 內容、字數、圖的版面、檢查次數跟 `guide` 不同時，照這份。
 
 發布前檢查，有問題就修好再查一次：
 
 - [ ] 寬度 1280、700、390，各看深色與淺色：沒有橫向捲動、沒有字被切掉。
-- [ ] 逐屏看截圖：每一屏只有一個主角，第一屏符合 visual-forms.md〈第一屏〉。
+- [ ] 逐屏看截圖：每一屏只有一個主角，第一屏放得下該放的。
+- [ ] 圖：任兩個方塊對調，意思沒變就重排。
 - [ ] 每個能點的都點過，鍵盤也走過一次；沒有 console 錯誤。
 
 ### 步驟 6–7：審查與修改
 
 - 派一個審查者（另一個 agent 或人），只給成品、步驟 1 的那句話、驗收題。做法與指示範本讀 [review.md](references/review.md)。
-- 照回報修一輪，再發布。
 - 使用者退回但說不出哪裡不好：先問是哪裡，再動手。
 
 ## 護欄

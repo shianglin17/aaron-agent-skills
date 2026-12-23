@@ -76,7 +76,7 @@ Aaron 要保存時，用 `log` 存進 `~/aaron-hq/knowledge/`。
 
 1. 照 [design.md](references/design.md) 的清單，每項寫出設計，或寫明不需要的理由。
 2. 跑該雲的 Well-Architected 審查 skill（見雲檔），把發現的問題改回清單。
-3. 用 `diagram-design` 畫架構圖。
+3. 照 `doc-types` 畫架構圖。
 
 ### setup：設定資源
 
